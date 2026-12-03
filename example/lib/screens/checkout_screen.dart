@@ -5,25 +5,28 @@ import 'package:tiptoppay_sdk_example/screens/checkout_event.dart';
 import 'package:tiptoppay_sdk_example/screens/checkout_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:loading_overlay/loading_overlay.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 class CheckoutScreen extends StatelessWidget {
+  const CheckoutScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider<CheckoutBloc>(
       create: (context) {
         return CheckoutBloc()..add(Init());
       },
-      child: CheckoutScreenContent(),
+      child: const CheckoutScreenContent(),
     );
   }
 }
 
 class CheckoutScreenContent extends StatefulWidget {
+  const CheckoutScreenContent({super.key});
+
   @override
-  _CheckoutScreenContentState createState() => _CheckoutScreenContentState();
+  State<CheckoutScreenContent> createState() => _CheckoutScreenContentState();
 }
 
 class _CheckoutScreenContentState extends State<CheckoutScreenContent> {
@@ -33,8 +36,6 @@ class _CheckoutScreenContentState extends State<CheckoutScreenContent> {
   final cvcDateFormatter = MaskTextInputFormatter(mask: '###');
 
   void _onPayClick(BuildContext context) async {
-    print('_onPayClick');
-
     FocusScope.of(context).unfocus();
 
     final cardNumber = cardNumberMaskFormatter.getUnmaskedText();
@@ -67,7 +68,6 @@ class _CheckoutScreenContentState extends State<CheckoutScreenContent> {
         },
         child: BlocBuilder<CheckoutBloc, CheckoutState>(
           builder: (context, state) {
-            print('Rebuild screen');
             return LoadingOverlay(
               isLoading: state.isLoading,
               child: SingleChildScrollView(
@@ -76,7 +76,7 @@ class _CheckoutScreenContentState extends State<CheckoutScreenContent> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Total to be paid: 2 RUB.',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
@@ -86,12 +86,12 @@ class _CheckoutScreenContentState extends State<CheckoutScreenContent> {
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
                           labelText: 'Card number',
-                          labelStyle: TextStyle(color: Colors.grey),
-                          border: UnderlineInputBorder(),
-                          errorText: state.cardNumberError,
+                          labelStyle: const TextStyle(color: Colors.grey),
+                          border: const UnderlineInputBorder(),
+                          errorText: state.cardNumberError.isEmpty ? null : state.cardNumberError,
                         ),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         height: 16,
                       ),
                       Row(
@@ -104,13 +104,13 @@ class _CheckoutScreenContentState extends State<CheckoutScreenContent> {
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(
                                 labelText: 'Expire Date',
-                                labelStyle: TextStyle(color: Colors.grey),
-                                border: UnderlineInputBorder(),
-                                errorText: state.expiryDateError,
+                                labelStyle: const TextStyle(color: Colors.grey),
+                                border: const UnderlineInputBorder(),
+                                errorText: state.expiryDateError.isEmpty ? null : state.expiryDateError,
                               ),
                             ),
                           ),
-                          SizedBox(
+                          const SizedBox(
                             width: 16,
                           ),
                           Expanded(
@@ -120,19 +120,21 @@ class _CheckoutScreenContentState extends State<CheckoutScreenContent> {
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(
                                 labelText: 'CVC',
-                                labelStyle: TextStyle(color: Colors.grey),
-                                border: UnderlineInputBorder(),
-                                errorText: state.cvcError,
+                                labelStyle: const TextStyle(color: Colors.grey),
+                                border: const UnderlineInputBorder(),
+                                errorText: state.cvcError.isEmpty ? null : state.cvcError,
                               ),
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(
+                      const SizedBox(
                         height: 16,
                       ),
                       CustomButton(
-                        child: Row(
+                        backgroundColor: Colors.green,
+                        onPressed: () => _onPayClick(context),
+                        child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
@@ -144,13 +146,11 @@ class _CheckoutScreenContentState extends State<CheckoutScreenContent> {
                             ),
                           ],
                         ),
-                        backgroundColor: Colors.green,
-                        onPressed: () => _onPayClick(context),
                       ),
                       if (state.isGooglePayAvailable)
-                        GooglePaySection(),
+                        const GooglePaySection(),
                       if (state.isApplePayAvailable)
-                        ApplePaySection(),
+                        const ApplePaySection(),
                     ],
                   ),
                 ),
@@ -164,6 +164,8 @@ class _CheckoutScreenContentState extends State<CheckoutScreenContent> {
 }
 
 class GooglePaySection extends StatelessWidget {
+  const GooglePaySection({super.key});
+
   @override
   Widget build(BuildContext context) {
     return PaySection(
@@ -172,16 +174,12 @@ class GooglePaySection extends StatelessWidget {
         onPressed: () {
           context.read<CheckoutBloc>().add(GooglePayPressed());
         },
-        child: Row(
+        child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Pay with',
+              'Pay with Google Pay',
               textAlign: TextAlign.center,
-            ),
-            SvgPicture.asset(
-              'assets/images/google_pay.svg',
-              height: 30,
             ),
           ],
         ),
@@ -191,6 +189,8 @@ class GooglePaySection extends StatelessWidget {
 }
 
 class ApplePaySection extends StatelessWidget {
+  const ApplePaySection({super.key});
+
   @override
   Widget build(BuildContext context) {
     return PaySection(
@@ -199,7 +199,7 @@ class ApplePaySection extends StatelessWidget {
         onPressed: () {
           context.read<CheckoutBloc>().add(ApplePayPressed());
         },
-        child: Row(
+        child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
@@ -216,20 +216,20 @@ class ApplePaySection extends StatelessWidget {
 class PaySection extends StatelessWidget {
   final Widget payButton;
 
-  PaySection(this.payButton);
+  const PaySection(this.payButton, {super.key});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SizedBox(
+        const SizedBox(
           height: 16,
         ),
-        Align(
+        const Align(
           alignment: Alignment.center,
           child: Text('or'),
         ),
-        SizedBox(
+        const SizedBox(
           height: 16,
         ),
         payButton

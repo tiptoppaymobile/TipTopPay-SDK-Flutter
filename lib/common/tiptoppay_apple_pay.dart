@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 /// Contains helper methods that allow you to interact with Apple Pay.
 class TipTopPayApplePay {
-  static const MethodChannel _channel = const MethodChannel('tiptoppay_sdk');
+  static const MethodChannel _channel = MethodChannel('tiptoppay_sdk');
 
   TipTopPayApplePay();
 

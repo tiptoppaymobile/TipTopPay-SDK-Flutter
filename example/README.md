@@ -1,16 +1,23 @@
 # tiptoppay_sdk_example
 
-Demonstrates how to use the tiptoppay_sdk plugin.
+Demonstrates how to use the tiptoppay_sdk plugin: card payment with 3-D Secure, Apple Pay and Google Pay.
 
-## Getting Started
+## Running
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+Requires Flutter 3.44.9 (see the root README for platform requirements). The iOS app targets iOS 15.0,
+the lowest deployment target Xcode 27 builds.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+Test merchant credentials are in `lib/constants.dart`. For Apple Pay, replace `merchant.com.YOURDOMAIN`
+in `lib/screens/checkout_bloc.dart` with your Apple Pay merchant id.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Tests
+
+```bash
+flutter test                   # bloc and widget tests
+flutter test integration_test  # on a device or simulator
+```

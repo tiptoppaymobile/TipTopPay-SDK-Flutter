@@ -21,14 +21,14 @@ class GooglePayResponse {
         errorDescription = map['errorDescription'];
 
   GooglePayResponse.fromPlatformException(PlatformException exception)
-      : status = STATUS_ERROR,
+      : status = statusError,
         result = null,
         errorCode = exception.code,
         errorMessage = exception.message,
         errorDescription = null;
 
   GooglePayResponse.fromException()
-      : status = STATUS_ERROR,
+      : status = statusError,
         result = null,
         errorCode = null,
         errorMessage = null,
@@ -44,11 +44,11 @@ class GooglePayResponse {
       result!['paymentMethodData']['tokenizationData']['token'];
 
   /// True if token was obtained successfully
-  bool get isSuccess => status == STATUS_SUCCESS;
+  bool get isSuccess => status == statusSuccess;
 
   /// True if there was an error while receiving the token
-  bool get isError => status == STATUS_ERROR;
+  bool get isError => status == statusError;
 
   /// True if Google Pay dialog was canceled
-  bool get isCanceled => status == STATUS_CANCELED;
+  bool get isCanceled => status == statusCanceled;
 }

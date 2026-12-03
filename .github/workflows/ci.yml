@@ -1,0 +1,165 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.44.9'
+  # Lowest Flutter version declared in pubspec.yaml (environment.flutter).
+  FLUTTER_MIN_VERSION: '3.32.8'
+
+jobs:
+  analyze-and-test:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: |
+          flutter pub get
+          (cd example && flutter pub get)
+      - name: Analyze
+        run: flutter analyze
+      - name: Plugin tests
+        run: flutter test
+      - name: Example tests
+        working-directory: example
+        run: flutter test
+      - name: Check package can be published
+        run: flutter pub publish --dry-run
+
+  minimum-flutter:
+    name: Plugin tests on minimum Flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_MIN_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+
+  android:
+    name: Android build and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Build example APK
+        working-directory: example
+        run: flutter build apk --debug
+      - name: Native unit tests
+        working-directory: example/android
+        run: ./gradlew :tiptoppay_sdk:testDebugUnitTest
+
+  android-new-app:
+    name: Android build in a new app (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Template of the current Flutter: AGP 9 with the compatibility flags it sets.
+          - name: current Flutter, AGP 9
+            flutter: '3.44.9'
+            min-sdk: ''
+          # Lowest supported Flutter: AGP 8.7, compileSdk 35, the plugin applies Kotlin itself.
+          - name: minimum Flutter, AGP 8
+            flutter: '3.32.8'
+            min-sdk: '23'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter }}
+          channel: stable
+          cache: true
+      - name: Create app that depends on the plugin
+        run: |
+          flutter create --platforms=android --org kz.tiptoppay.ci android_app
+          cd android_app
+          flutter pub add tiptoppay_sdk --path ../plugin
+          if [ -n "${{ matrix.min-sdk }}" ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = ${{ matrix.min-sdk }}/' android/app/build.gradle.kts
+          fi
+      - name: Build APK
+        working-directory: android_app
+        run: flutter build apk --debug
+
+  ios-cocoapods:
+    name: iOS build (CocoaPods)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      # The example app has Swift Package Manager turned off in its pubspec.yaml,
+      # so this builds the plugin through tiptoppay_sdk.podspec.
+      - name: Build example for simulator
+        working-directory: example
+        run: flutter build ios --simulator --debug
+
+  ios-swift-package-manager:
+    name: iOS build (Swift Package Manager)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      # A fresh app, as a merchant would have, with the plugin added as a dependency.
+      # Swift Package Manager is on by default since Flutter 3.44, so the plugin is
+      # linked through ios/tiptoppay_sdk/Package.swift and no Podfile is created.
+      - name: Create app that depends on the plugin
+        run: |
+          flutter create --platforms=ios --org kz.tiptoppay.ci spm_app
+          cd spm_app
+          flutter pub add tiptoppay_sdk --path ../plugin
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 13.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/' ios/Runner.xcodeproj/project.pbxproj
+      - name: Build app for simulator
+        working-directory: spm_app
+        run: |
+          flutter build ios --simulator --debug
+          grep -q tiptoppay_sdk ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift
+          test ! -f ios/Podfile

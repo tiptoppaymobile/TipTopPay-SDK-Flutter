@@ -10,27 +10,27 @@ class ApplePayResponse {
   ApplePayResponse(this.status, this.token, {this.errorMessage});
 
   ApplePayResponse.fromResult(String result)
-      : status = STATUS_SUCCESS,
+      : status = statusSuccess,
         token = result,
         errorMessage = null;
 
   ApplePayResponse.fromPlatformException(PlatformException exception)
       : status =
-  exception.code == STATUS_CANCELED ? STATUS_CANCELED : STATUS_ERROR,
+  exception.code == statusCanceled ? statusCanceled : statusError,
         token = null,
         errorMessage = exception.message;
 
   ApplePayResponse.fromException()
-      : status = STATUS_ERROR,
+      : status = statusError,
         token = null,
         errorMessage = null;
 
   /// True if token was obtained successfully
-  bool get isSuccess => status == STATUS_SUCCESS;
+  bool get isSuccess => status == statusSuccess;
 
   /// True if there was an error while receiving the token
-  bool get isError => status == STATUS_ERROR;
+  bool get isError => status == statusError;
 
   /// True if Apple Pay dialog was canceled
-  bool get isCanceled => status == STATUS_CANCELED;
+  bool get isCanceled => status == statusCanceled;
 }

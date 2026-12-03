@@ -130,9 +130,9 @@ class ThreeDsDialogFragment : DialogFragment() {
 		@JavascriptInterface
 		fun processHTML(html: String?) {
 
-			val doc: Document = Jsoup.parse(html)
+			val doc: Document = Jsoup.parse(html ?: "")
 			val element: Element? = doc.select("body").first()
-			val jsonObject = JsonParser().parse(element?.ownText()).asJsonObject
+			val jsonObject = JsonParser.parseString(element?.ownText() ?: "").asJsonObject
 			val paRes = jsonObject["PaRes"].asString
 
 			requireActivity().runOnUiThread {

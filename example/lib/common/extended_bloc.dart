@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -14,14 +13,12 @@ class ShowSnackBar extends BlocCommand {
   ShowSnackBar(this.message);
 }
 
-
-abstract class ExtendedBloc<Event, State> extends Bloc<Event, State> {
-
-  ExtendedBloc(State initialState) : super(initialState);
+abstract class ExtendedBloc<E, S> extends Bloc<E, S> {
+  ExtendedBloc(super.initialState);
 
   final _commandsController = StreamController<BlocCommand>.broadcast();
 
-  Stream get commandsStream => _commandsController.stream;
+  Stream<BlocCommand> get commandsStream => _commandsController.stream;
 
   void sendCommand(BlocCommand command) {
     _commandsController.add(command);
@@ -38,18 +35,21 @@ class BlocCommandsListener<B extends ExtendedBloc> extends StatefulWidget {
   final Function(BuildContext context, BlocCommand command) listener;
   final Widget child;
 
-  BlocCommandsListener({
+  const BlocCommandsListener({
+    super.key,
     required this.listener,
     required this.child,
   });
 
   @override
-  _BlocCommandsListenerState<B> createState() => _BlocCommandsListenerState<B>();
+  State<BlocCommandsListener<B>> createState() =>
+      _BlocCommandsListenerState<B>();
 }
 
-class _BlocCommandsListenerState<B extends ExtendedBloc> extends State<BlocCommandsListener> {
+class _BlocCommandsListenerState<B extends ExtendedBloc>
+    extends State<BlocCommandsListener<B>> {
   late B _bloc;
-  late StreamSubscription<BlocCommand>? _subscription;
+  StreamSubscription<BlocCommand>? _subscription;
 
   @override
   void initState() {
@@ -70,19 +70,15 @@ class _BlocCommandsListenerState<B extends ExtendedBloc> extends State<BlocComma
   }
 
   void _subscribe() {
-    if (_bloc != null) {
-      _bloc.commandsStream.listen(
-            (command) {
-          widget.listener(context, command);
-        },
-      );
-    }
+    _subscription = _bloc.commandsStream.listen((command) {
+      if (mounted) {
+        widget.listener(context, command);
+      }
+    });
   }
 
   void _unsubscribe() {
-    if (_subscription != null) {
-      _subscription!.cancel();
-      _subscription = null;
-    }
+    _subscription?.cancel();
+    _subscription = null;
   }
 }

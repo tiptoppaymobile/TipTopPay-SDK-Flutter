@@ -39,7 +39,7 @@ class MethodChannelTiptoppaySdk extends TiptoppaySdkPlatform {
           'cardCVC': cardCVC,
           'publicId': publicId
         });
-    return Cryptogram(arguments['cryptogram'], arguments['error']);;
+    return Cryptogram(arguments['cryptogram'], arguments['error']);
   }
 
   @override
@@ -59,8 +59,9 @@ class MethodChannelTiptoppaySdk extends TiptoppaySdkPlatform {
           });
       return Cryptogram(arguments['cryptogram'], arguments['error']);
     } catch (e) {
-      print("Create cryptogram error");
+      debugPrint("Create cryptogram error: $e");
     }
+    return null;
   }
 
   @override

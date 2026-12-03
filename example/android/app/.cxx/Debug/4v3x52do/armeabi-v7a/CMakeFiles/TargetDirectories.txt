@@ -1,2 +1,0 @@
-/Users/a.v.ignatov/ProjectsFlutter/tiptoppay_sdk_old/example/android/app/.cxx/Debug/4v3x52do/armeabi-v7a/CMakeFiles/edit_cache.dir
-/Users/a.v.ignatov/ProjectsFlutter/tiptoppay_sdk_old/example/android/app/.cxx/Debug/4v3x52do/armeabi-v7a/CMakeFiles/rebuild_cache.dir

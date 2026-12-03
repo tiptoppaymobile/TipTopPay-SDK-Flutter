@@ -5,8 +5,6 @@ import 'package:tiptoppay_sdk/network/urls.dart';
 class Api {
   late Network _network;
 
-  Api._() {}
-
   Api(String apiUrl) {
     _network = Network(apiUrl);
   }

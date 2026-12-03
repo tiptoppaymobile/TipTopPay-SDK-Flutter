@@ -1,11 +1,7 @@
-// This is a basic Flutter integration test.
+// Integration tests run in a full Flutter application, so they reach the native
+// (Android/iOS) side of the plugin, unlike the Dart unit tests.
 //
-// Since integration tests run in a full Flutter application, they can interact
-// with the host side of a plugin implementation, unlike Dart unit tests.
-//
-// For more information about Flutter integration tests, please see
-// https://docs.flutter.dev/cookbook/testing/integration/introduction
-
+// Run on a device or simulator: flutter test integration_test
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -15,7 +11,13 @@ import 'package:tiptoppay_sdk/tiptoppay_sdk.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('getPlatformVersion test', (WidgetTester tester) async {
-    final TipTopPaySdk plugin = TipTopPaySdk();
+  testWidgets('validates card number on the native side', (WidgetTester tester) async {
+    expect(await TipTopPaySdk.isValidNumber('4242424242424242'), isTrue);
+    expect(await TipTopPaySdk.isValidNumber('4242424242424241'), isFalse);
+  });
+
+  testWidgets('validates expiry date month on the native side', (WidgetTester tester) async {
+    expect(await TipTopPaySdk.isValidExpiryDate('12/30'), isTrue);
+    expect(await TipTopPaySdk.isValidExpiryDate('13/30'), isFalse);
   });
 }

@@ -17,7 +17,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.PluginRegistry
-import io.flutter.plugin.common.PluginRegistry.Registrar
+//import io.flutter.plugin.common.PluginRegistry.Registrar
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
@@ -76,16 +76,6 @@ class TiptoppaySdkPlugin: FlutterPlugin, MethodCallHandler, ActivityAware, Plugi
     this.paymentsClient = null
     binding?.removeActivityResultListener(this)
     binding = null
-  }
-
-  companion object {
-    @JvmStatic
-    fun registerWith(registrar: Registrar) {
-      val channel = MethodChannel(registrar.messenger(), "tiptoppay_sdk")
-      val plugin =TiptoppaySdkPlugin()
-      channel.setMethodCallHandler(plugin)
-      registrar.addActivityResultListener(plugin)
-    }
   }
 
   override fun onMethodCall(call: MethodCall, result: Result) {

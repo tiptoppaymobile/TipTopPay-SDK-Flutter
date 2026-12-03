@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:tiptoppay_sdk_example/network/response.dart';
 import 'package:dio/dio.dart' as dio;
@@ -10,7 +9,7 @@ class Network {
     _initDio(url);
   }
 
-  _initDio(String url) {
+  void _initDio(String url) {
     _dio.options
       ..baseUrl = url
       ..connectTimeout = const Duration(seconds: 30)

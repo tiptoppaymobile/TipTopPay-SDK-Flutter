@@ -3,7 +3,7 @@ import 'dart:convert';
 class Response {
   final bool success;
   final String? message;
-  final dynamic? data;
+  final dynamic data;
 
   Response(this.success, this.message, this.data);
 

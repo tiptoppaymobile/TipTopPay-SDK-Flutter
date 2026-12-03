@@ -20,7 +20,7 @@ class PayRequest {
   });
 
   Map<String, dynamic> toJson() {
-    final map = Map<String, dynamic>();
+    final map = <String, dynamic>{};
 
     map['Amount'] = amount;
     map['Currency'] = currency;

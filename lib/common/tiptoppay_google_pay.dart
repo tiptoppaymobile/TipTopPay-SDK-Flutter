@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:tiptoppay_sdk/common/google_pay_response.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// Google Pay Environment. In order to make test payments you still have to obtain access to production environment.
@@ -10,10 +9,10 @@ enum GooglePayEnvironment { test, production }
 
 /// Contains helper methods that allow you to interact with Google Pay.
 class TipTopPayGooglePay {
-  static const MethodChannel _channel = const MethodChannel('tiptoppay_sdk');
+  static const MethodChannel _channel = MethodChannel('tiptoppay_sdk');
 
   TipTopPayGooglePay(GooglePayEnvironment environment) {
-    _initGooglePay(describeEnum(environment));
+    _initGooglePay(environment.name);
   }
 
   void _initGooglePay(String environment) async {

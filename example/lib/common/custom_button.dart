@@ -5,14 +5,14 @@ class CustomButton extends StatelessWidget {
   final Color backgroundColor;
   final Function() onPressed;
 
-  CustomButton({required this.child, required this.backgroundColor, required this.onPressed});
+  const CustomButton({super.key, required this.child, required this.backgroundColor, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
       style: ButtonStyle(
-        backgroundColor: MaterialStateProperty.all(backgroundColor),
-        minimumSize: MaterialStateProperty.all(Size(double.infinity, 48.0)),
+        backgroundColor: WidgetStateProperty.all(backgroundColor),
+        minimumSize: WidgetStateProperty.all(const Size(double.infinity, 48.0)),
       ),
       onPressed: onPressed,
       child: child,

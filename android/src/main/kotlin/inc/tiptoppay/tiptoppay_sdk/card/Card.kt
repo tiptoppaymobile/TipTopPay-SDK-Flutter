@@ -1,6 +1,5 @@
 package inc.tiptoppay.tiptoppay_sdk.card
 
-import android.text.TextUtils
 import android.util.Base64
 import com.google.gson.GsonBuilder
 import java.io.UnsupportedEncodingException
@@ -45,7 +44,7 @@ class Card {
 			}
 
 			val number = prepareCardNumber(cardNumber)
-			if (TextUtils.isEmpty(number) || number.length < 14 || number.length > 19 ) {
+			if (number.isEmpty() || number.length < 14 || number.length > 19 ) {
 				return false
 			}
 
