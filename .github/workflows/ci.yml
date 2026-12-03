@@ -75,7 +75,8 @@ jobs:
         run: flutter build apk --debug
       - name: Native unit tests
         working-directory: example/android
-        run: ./gradlew :tiptoppay_sdk:testDebugUnitTest
+        # The example intentionally has no duplicate Gradle wrapper; reuse the plugin wrapper.
+        run: ../../android/gradlew :tiptoppay_sdk:testDebugUnitTest
 
   android-new-app:
     name: Android build in a new app (${{ matrix.name }})
