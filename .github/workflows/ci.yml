@@ -52,6 +52,10 @@ jobs:
           flutter-version: ${{ env.FLUTTER_MIN_VERSION }}
           channel: stable
           cache: true
+      - name: Isolate plugin tests from the newer example app
+        # Flutter 3.32 validates example/pubspec.yaml even with --no-example.
+        # The example uses newer Flutter config and Dart; other jobs test it.
+        run: mv example "$RUNNER_TEMP/tiptoppay-sdk-example"
       - run: flutter pub get
       - run: flutter test
 
