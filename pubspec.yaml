@@ -1,6 +1,6 @@
 name: tiptoppay_sdk
 description: "A Flutter plugin for integrating TipTopPay payments in Android and iOS applications."
-version: 2.0.0
+version: 2.0.1
 homepage: https://developers.tiptoppay.kz/#flutter
 repository: https://github.com/tiptoppaymobile/TipTopPay-SDK-Flutter
 issue_tracker: https://github.com/tiptoppaymobile/TipTopPay-SDK-Flutter/issues
