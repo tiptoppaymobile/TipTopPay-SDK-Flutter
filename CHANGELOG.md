@@ -1,3 +1,7 @@
+## 2.0.1
+
+* Fix test
+
 ## 2.0.0
 
 Breaking: new minimum platform requirements. The public Dart API is unchanged.
